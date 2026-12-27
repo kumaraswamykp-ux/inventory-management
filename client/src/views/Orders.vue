@@ -5,6 +5,54 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Sits outside the orders v-if chain so each loads and fails on its own -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('restocking.submittedOrders') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedFailed" class="error">{{ t('restocking.submittedLoadFailed') }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="submitted-empty">
+        {{ t('restocking.noSubmittedOrders') }}
+      </div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.table.orderNumber') }}</th>
+              <th>{{ t('orders.table.orderDate') }}</th>
+              <th>{{ t('orders.table.items') }}</th>
+              <th>{{ t('restocking.table.totalCost') }}</th>
+              <th>{{ t('restocking.table.deliveryLeadTime') }}</th>
+              <th>{{ t('orders.table.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>{{ formatIsoDate(order.order_date, currentLocale) }}</td>
+              <td>
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.name) }}</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatMoney(item.unit_cost) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td><strong>{{ formatMoney(order.total_cost) }}</strong></td>
+              <td>{{ t('restocking.days', { days: order.lead_time_days }) }}</td>
+              <td>{{ formatIsoDate(order.expected_delivery, currentLocale) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,11 +131,13 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
+import { formatIsoDate } from '../utils/date'
 
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentLocale, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -95,6 +145,24 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Restocking orders have no warehouse or category, so global filters do not apply
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedFailed = ref(false)
+
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        console.error('Failed to load submitted orders:', err)
+        submittedFailed.value = true
+      } finally {
+        submittedLoading.value = false
+      }
+    }
+
+    const formatMoney = (amount) => formatCurrencyWithDecimals(amount, currentCurrency.value, 2)
 
     // Use shared filters
     const {
@@ -154,6 +222,7 @@ export default {
     }
 
     onMounted(loadOrders)
+    onMounted(loadSubmittedOrders)
 
     return {
       t,
@@ -165,7 +234,13 @@ export default {
       formatDate,
       currencySymbol,
       translateProductName,
-      translateCustomerName
+      translateCustomerName,
+      currentLocale,
+      submittedOrders,
+      submittedLoading,
+      submittedFailed,
+      formatIsoDate,
+      formatMoney
     }
   }
 }
@@ -274,6 +349,17 @@ export default {
 
 .item-meta {
   font-size: 0.813rem;
+  color: #64748b;
+}
+
+/* This table is short, so a floating dropdown would be clipped by the scroll container */
+.submitted-orders .items-dropdown {
+  position: static;
+}
+
+.submitted-empty {
+  text-align: center;
+  padding: 1.5rem;
   color: #64748b;
 }
 </style>

@@ -22,6 +22,9 @@
           <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
+          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+            {{ t('nav.restocking') }}
+          </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
             Reports
           </router-link>
@@ -264,6 +267,31 @@ body {
   right: 0;
   height: 2px;
   background: #2563eb;
+}
+
+/* Seven tabs don't fit at full size on narrower windows. Tighten the header and let
+   two-word labels wrap, so every tab stays visible without the page scrolling sideways.
+   The height stays 70px. */
+@media (max-width: 1440px) {
+  .subtitle {
+    display: none;
+  }
+
+  .nav-container {
+    padding: 0 1rem;
+  }
+
+  .nav-container > .nav-tabs {
+    min-width: 0; /* a flex item won't shrink below its content without this */
+    gap: 0;
+  }
+
+  .nav-tabs a {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.813rem;
+    line-height: 1.3;
+    text-align: center;
+  }
 }
 
 .main-content {
