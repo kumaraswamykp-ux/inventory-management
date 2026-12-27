@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -188,6 +189,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で補充発注を計画して送信',
+    budget: '利用可能な予算',
+    recommended: '推奨品目',
+    updating: '更新中...',
+    empty: 'この予算では発注できる品目がありません。予算を増やすと推奨品目が表示されます。',
+    ofGap: '需要不足 {gap} 中',
+    days: '{days}日',
+    orderCost: '発注金額',
+    remainingBudget: '予算残高',
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。予定配達日: {date}',
+    viewOrders: '注文を表示',
+    loadFailed: '推奨品目の読み込みに失敗しました。',
+    submitFailed: '発注に失敗しました。もう一度お試しください。',
+    nothingAffordable: '予算が少なすぎるため、発注できる品目がありません。',
+    submittedOrders: '送信済みの発注',
+    noSubmittedOrders: '送信済みの補充発注はまだありません。',
+    submittedLoadFailed: '送信済みの発注の読み込みに失敗しました。',
+    table: {
+      sku: 'SKU',
+      name: '品目名',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム',
+      totalCost: '合計コスト',
+      deliveryLeadTime: '配達リードタイム'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -359,7 +394,14 @@ export default {
     '48V DC Power Supply Unit': '48V DC電源ユニット',
     'USB-C PD 100W Power Supply': 'USB-C PD 100W電源',
     'Battery Backup Power Supply': 'バッテリバックアップ電源',
-    'Adjustable Bench Power Supply': '可変ベンチ電源'
+    'Adjustable Bench Power Supply': '可変ベンチ電源',
+    'Industrial Widget Type A': '産業用ウィジェット A型',
+    'Steel Bearing Assembly': 'スチールベアリングアセンブリ',
+    'High-Temperature Gasket': '耐熱ガスケット',
+    'Electric Motor 5HP': '電動モーター 5HP',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Pressure Relief Valve': '圧力逃がし弁',
+    'Logic Controller Board': 'ロジックコントローラー基板'
   },
 
   // Customer Names
