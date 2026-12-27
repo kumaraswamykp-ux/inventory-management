@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Inventory Management - Architecture</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --card:#fff; --accent:#2563eb; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--ink); color:#fff; padding:32px 24px; }
+  header p { margin:6px 0 0; color:#cbd5e1; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  main { padding:8px 24px 48px; }
+  h1 { margin:0; font-size:26px; }
+  h2 { margin:36px 0 12px; font-size:19px; }
+  h3 { margin:0 0 6px; font-size:15px; }
+  nav { margin-top:14px; } nav a { color:#93c5fd; margin-right:18px; text-decoration:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .tier { border-left:4px solid var(--accent); }
+  .tier small, .muted { color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { border:1px solid var(--line); border-radius:6px; padding:5px 10px; background:var(--bg); font-size:13px; }
+  .link { text-align:center; color:var(--muted); font-size:13px; padding:8px 0; }
+  .link b { display:block; font-size:18px; color:var(--accent); line-height:1.1; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); font-size:14px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; background:#f1f5f9; }
+  .scroll { overflow-x:auto; }
+  code { font-family:Consolas,monospace; font-size:13px; background:#f1f5f9; padding:1px 4px; border-radius:4px; }
+  ol.flow { list-style:none; counter-reset:s; padding:0; margin:0; }
+  ol.flow li { counter-increment:s; position:relative; padding:0 0 14px 44px; }
+  ol.flow li::before { content:counter(s); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; text-align:center; line-height:28px; font-size:13px; }
+  .issues li { margin-bottom:6px; }
+  .note { border-left:4px solid var(--warn); }
+  footer { color:var(--muted); font-size:13px; margin-top:32px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Factory Inventory Management System</h1>
+  <p>Vue 3 single-page app, Python FastAPI REST service, and JSON files held in memory. No database, no authentication.</p>
+  <nav><a href="#arch">Architecture</a><a href="#stack">Tech stack</a><a href="#flow">Data flow</a><a href="#api">API</a><a href="#gaps">Known gaps</a></nav>
+</div></header>
+<main class="wrap">
+
+<h2 id="arch">System architecture</h2>
+<div class="card tier">
+  <h3>Presentation: Vue SPA <small>browser, served by Vite on port 3000</small></h3>
+  <div class="chips">
+    <span class="chip">Views: Dashboard, Inventory, Orders, Demand, Finance (/spending), Reports</span>
+    <span class="chip">FilterBar + useFilters (shared state)</span>
+    <span class="chip">Detail modals, Profile, Tasks</span>
+    <span class="chip">useI18n (English, Japanese)</span>
+    <span class="chip">useAuth (mock user)</span>
+    <span class="chip">api.js (Axios client)</span>
+  </div>
+</div>
+<div class="link"><b>&darr; &uarr;</b>HTTP/JSON, cross-origin to <code>http://localhost:8001/api</code> (CORS allows any origin; Vite does not proxy)</div>
+<div class="card tier">
+  <h3>Application: FastAPI <small>Uvicorn on port 8001, server/main.py</small></h3>
+  <div class="chips">
+    <span class="chip">GET routes only (read-only API)</span>
+    <span class="chip">apply_filters: warehouse, category, status</span>
+    <span class="chip">filter_by_month: month or quarter</span>
+    <span class="chip">Pydantic response models</span>
+    <span class="chip">Dashboard and report aggregation</span>
+  </div>
+</div>
+<div class="link"><b>&uarr;</b>Python lists and dicts, loaded once at startup</div>
+<div class="card tier">
+  <h3>Data: server/mock_data.py reading server/data/*.json</h3>
+  <div class="chips">
+    <span class="chip">inventory (32)</span><span class="chip">orders (250, all 2025)</span><span class="chip">demand_forecasts (9)</span>
+    <span class="chip">backlog_items (4)</span><span class="chip">purchase_orders (0)</span><span class="chip">spending (summary, 12 months, 4 categories)</span><span class="chip">transactions (56)</span>
+  </div>
+</div>
+
+<h2 id="stack">Tech stack</h2>
+<div class="grid">
+  <div class="card"><h3>Frontend</h3>Vue 3.5 (mostly Composition API)<br>Vue Router 4.6<br>Axios 1.23<br>Vite 8.4<br><span class="muted">Hand-built SVG and CSS charts</span></div>
+  <div class="card"><h3>Backend</h3>Python 3.11 or later<br>FastAPI 0.168<br>Pydantic 2.14<br>Uvicorn 0.58<br><span class="muted">Managed with uv</span></div>
+  <div class="card"><h3>Testing</h3>pytest 9.2<br>FastAPI TestClient (httpx)<br>40 backend tests<br><span class="muted">No frontend tests, no CI</span></div>
+  <div class="card"><h3>Developer tooling</h3>Claude Code agents, commands and skill (<code>.claude/</code>)<br>MCP: GitHub, Playwright<br><code>scripts/start.sh</code>, <code>stop.sh</code></div>
+</div>
+<p class="muted">Versions are those installed when this page was generated. Lock files are not committed, so other machines may resolve different versions.</p>
+
+<h2 id="flow">Data flow</h2>
+<div class="card">
+<ol class="flow">
+  <li><b>Load.</b> When the server starts, <code>mock_data.py</code> reads the JSON files into memory. Editing a file requires a restart.</li>
+  <li><b>Select.</b> The user changes a filter in <code>FilterBar</code>, which updates shared refs in <code>useFilters.js</code>.</li>
+  <li><b>Request.</b> The active view watches those refs and calls <code>api.js</code>, which sends every value other than "all" as a query parameter.</li>
+  <li><b>Filter.</b> FastAPI applies the parameters the endpoint supports to the in-memory lists.</li>
+  <li><b>Validate.</b> Pydantic checks typed responses. Dashboard, spending and report endpoints return plain JSON.</li>
+  <li><b>Render.</b> The view stores raw results in refs, derives totals and chart data in computed properties, and updates the page.</li>
+</ol>
+<p class="muted">Exception: <code>Reports.vue</code> calls Axios directly and ignores the filters.</p>
+</div>
+
+<h2 id="api">API and filter support</h2>
+<div class="scroll"><table>
+  <tr><th>Endpoint (GET)</th><th>Time period</th><th>Warehouse</th><th>Category</th><th>Status</th><th>Used by</th></tr>
+  <tr><td><code>/api/dashboard/summary</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Dashboard</td></tr>
+  <tr><td><code>/api/orders</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Dashboard, Orders, Finance</td></tr>
+  <tr><td><code>/api/inventory</code></td><td>-</td><td>Yes</td><td>Yes</td><td>-</td><td>Dashboard, Inventory, Demand</td></tr>
+  <tr><td><code>/api/demand</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>Demand</td></tr>
+  <tr><td><code>/api/backlog</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>Dashboard</td></tr>
+  <tr><td><code>/api/spending/{summary, monthly, categories, transactions}</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>Finance</td></tr>
+  <tr><td><code>/api/reports/{quarterly, monthly-trends}</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>Reports</td></tr>
+</table></div>
+<p class="muted">Also available: <code>/</code>, <code>/api/inventory/{item_id}</code>, <code>/api/orders/{order_id}</code>. Interactive docs are at <code>/docs</code>. In the dashboard summary, inventory figures use only warehouse and category, and the backlog count is never filtered. Some views filter further in the browser.</p>
+
+<h2 id="gaps">Known gaps</h2>
+<div class="card note">
+<ul class="issues">
+  <li><b>Tasks:</b> the frontend calls <code>/api/tasks</code>, which the backend does not provide. Loading and adding tasks fail; only built-in mock tasks work.</li>
+  <li><b>Purchase orders:</b> the Dashboard uses a <code>PurchaseOrderModal</code> component that does not exist, and there are no purchase-order routes.</li>
+  <li><b>Fixed values shown as metrics:</b> several figures, such as inventory turnover and fill rate, are hardcoded in the views.</li>
+  <li><b>Sample data mismatches:</b> most demand and backlog SKUs are not in inventory, so warehouse or category filters leave those tables empty or nearly empty.</li>
+  <li><b>Japanese mode:</b> some screens add the yen symbol without converting the US dollar amount.</li>
+  <li><b>Unused code:</b> <code>Backlog.vue</code> is not routed.</li>
+</ul>
+</div>
+
+<footer>Based on a reading of the source at commit 64793a0 (December 2026). Behaviour described under Known gaps comes from code review, not from testing in the browser.</footer>
+</main>
+</body>
+</html>
